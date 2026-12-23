@@ -69,8 +69,30 @@ const C=[
 ["Corrected reticulocyte count",["Reticulocytes (%)","Patient Hct (%)","Normal Hct (%)"],(r,h,n)=>r*h/n,"%","Retic × patient Hct ÷ normal Hct",""],
 ["INR",["Patient PT (s)","Mean normal PT (s)","ISI"],(p,m,i)=>(p/m)**i,"","(PT ÷ MNPT) ^ ISI","Use the ISI for your reagent lot and instrument."],
 ["BMI",["Weight (kg)","Height (cm)"],(w,h)=>w/(h/100)**2,"kg/m²","Weight ÷ height in metres²",""],
-["Dilution (C1V1 = C2V2)",["Stock concentration (C1)","Final concentration (C2)","Final volume (V2)"],(a,b,v)=>b>a?"Final cannot exceed stock":b*v/a,"volume of stock (same unit as V2)","V1 = C2 × V2 ÷ C1","Use the same unit for C1 and C2."]];
-const zeroOK=["nRBC per 100 WBC","Direct bilirubin (mg/dL)","Final concentration (C2)","Reticulocytes (%)"];
+["Dilution (C1V1 = C2V2)",["Stock concentration (C1)","Final concentration (C2)","Final volume (V2)"],(a,b,v)=>b>a?"Final cannot exceed stock":b*v/a,"volume of stock (same unit as V2)","V1 = C2 × V2 ÷ C1","Use the same unit for C1 and C2."],
+["Absolute differential counts (all)",["WBC (10³/µL)","Neutrophils (%)","Lymphocytes (%)","Monocytes (%)","Eosinophils (%)","Basophils (%)"],(w,...p)=>{const t=p.reduce((a,b)=>a+b,0);if(p.some(x=>x>100)||t>100.5)return"Percentages cannot exceed 100";return["ANC","ALC","AMC","AEC","ABC"].map((n,i)=>`${n} ${Math.round(w*p[i]*10)}`).join(", ")+" cells/µL"+(t<99.5?` (entered total ${+t.toFixed(1)}%)`:"")},"","WBC × % × 10","ANC neutrophils, ALC lymphocytes, AMC monocytes, AEC eosinophils, ABC basophils."],
+["ANC with bands",["WBC (10³/µL)","Segmented neutrophils (%)","Band neutrophils (%)"],(w,s,b)=>s+b>100?"Total exceeds 100%":w*(s+b)*10,"cells/µL","WBC × (segs + bands) × 10",""],
+["Neutrophil/lymphocyte ratio",["Neutrophils (%)","Lymphocytes (%)"],(n,l)=>n/l,"","Neutrophils ÷ lymphocytes",""],
+["Platelet/lymphocyte ratio",["Platelets (10³/µL)","Absolute lymphocytes (10³/µL)"],(p,l)=>p/l,"","Platelets ÷ ALC",""],
+["Absolute reticulocyte count",["Reticulocytes (%)","RBC (million/µL)"],(r,b)=>r*b*10,"10³/µL","Retic % × RBC × 10",""],
+["Reticulocyte production index",["Reticulocytes (%)","Patient Hct (%)","Normal Hct (%)"],(r,h,n)=>r*h/n/(h>=40?1:h>=30?1.5:h>=20?2:2.5),"","Corrected retic ÷ maturation factor",""],
+["Mentzer index",["MCV (fL)","RBC (million/µL)"],(m,r)=>m/r,"","MCV ÷ RBC","Screening only; does not diagnose thalassaemia."],
+["Manual cell count (Neubauer)",["Cells counted","Dilution factor","Large (1 mm²) squares counted"],(c,d,s)=>c*d/(s*0.1),"cells/µL","Cells × dilution ÷ (squares × 0.1)",""],
+["CSF WBC correction",["CSF WBC (/µL)","CSF RBC (/µL)","Blood WBC (10³/µL)","Blood RBC (million/µL)"],(c,r,w,b)=>Math.max(0,c-r*w/(b*1000)),"cells/µL","CSF WBC − CSF RBC × blood WBC ÷ blood RBC","For traumatic taps."],
+["UIBC",["TIBC (µg/dL)","Serum iron (µg/dL)"],(t,i)=>i>t?"Iron cannot exceed TIBC":t-i,"µg/dL","TIBC − iron",""],
+["Lipid ratios",["Total cholesterol (mg/dL)","HDL (mg/dL)","Triglycerides (mg/dL)"],(t,h,g)=>`TC/HDL ${(t/h).toFixed(2)}, TG/HDL ${(g/h).toFixed(2)}`,"","Each value ÷ HDL",""],
+["AST/ALT ratio",["AST (U/L)","ALT (U/L)"],(a,b)=>a/b,"","AST ÷ ALT",""],
+["BUN/creatinine ratio",["BUN (mg/dL)","Serum creatinine (mg/dL)"],(b,c)=>b/c,"","BUN ÷ creatinine",""],
+["HOMA-IR",["Fasting glucose (mg/dL)","Fasting insulin (µIU/mL)"],(g,i)=>g*i/405,"","Glucose × insulin ÷ 405",""],
+["Corrected sodium",["Sodium (mmol/L)","Glucose (mg/dL)"],(n,g)=>n+1.6*Math.max(0,g-100)/100,"mmol/L","Na + 1.6 × (glucose − 100) ÷ 100",""],
+["Osmolal gap",["Measured osmolality (mOsm/kg)","Calculated osmolality (mOsm/kg)"],(m,c)=>m-c,"mOsm/kg","Measured − calculated",""],
+["Glucose mg/dL to mmol/L",["Glucose (mg/dL)"],g=>g/18.016,"mmol/L","mg/dL ÷ 18.016",""],
+["24 hour creatinine clearance",["Urine creatinine (mg/dL)","24 h urine volume (mL)","Serum creatinine (mg/dL)"],(u,v,s)=>u*v/(s*1440),"mL/min","U × V ÷ (S × 1440)","Not adjusted for body surface area."],
+["24 hour urine protein",["Urine protein (mg/dL)","24 h urine volume (mL)"],(p,v)=>p*v/100,"mg/24 h","Protein × volume ÷ 100",""],
+["Urine protein/creatinine ratio",["Urine protein (mg/dL)","Urine creatinine (mg/dL)"],(p,c)=>p/c,"mg/mg","Protein ÷ creatinine",""],
+["Urine albumin/creatinine ratio",["Urine albumin (mg/L)","Urine creatinine (mg/dL)"],(a,c)=>a*100/c,"mg/g","Albumin × 100 ÷ creatinine",""],
+["FENa",["Urine sodium (mmol/L)","Serum creatinine (mg/dL)","Serum sodium (mmol/L)","Urine creatinine (mg/dL)"],(u,p,s,c)=>u*p/(s*c)*100,"%","(UNa × SCr) ÷ (SNa × UCr) × 100",""]];
+const zeroOK=["Neutrophils (%)","Lymphocytes (%)","Monocytes (%)","Eosinophils (%)","Basophils (%)","Segmented neutrophils (%)","Band neutrophils (%)","CSF WBC (/µL)","CSF RBC (/µL)","Cells counted","Urine protein (mg/dL)","Urine albumin (mg/L)","Urine sodium (mmol/L)","nRBC per 100 WBC","Direct bilirubin (mg/dL)","Final concentration (C2)","Reticulocytes (%)"];
 for(const [name,fields,fn,unit,formula,note] of C){
 const d=document.createElement("details");d.dataset.n=name.toLowerCase();
 d.innerHTML=`<summary>${name}</summary>`+fields.map(f=>Array.isArray(f)?`<label>${f[0]}<select>${f[1].map((o,i)=>`<option value="${i}">${o}</option>`).join("")}</select></label>`:`<label>${f}<input type="number" min="0" step="any" inputmode="decimal" data-z="${zeroOK.includes(f)?1:0}"></label>`).join("")+`<output aria-live="polite">Enter values</output><small>Formula: ${formula}. ${note}</small><button type="button">Clear</button>`;
@@ -83,7 +105,7 @@ const r=fn(...v);out.textContent=typeof r==="string"?r:Number.isFinite(r)?`${+r.
 d.querySelector("button").onclick=()=>{els.forEach(e=>e.value=e.tagName==="SELECT"?"0":"");out.textContent="Enter values"};
 list.append(d)}
 const G=["All","Chemistry","Blood","Other"];
-const blood=["MCV","MCH","MCHC","Corrected WBC (nRBC)","Corrected reticulocyte count","INR"],other=["BMI","Dilution (C1V1 = C2V2)"];
+const blood=["Absolute differential counts (all)","ANC with bands","Neutrophil/lymphocyte ratio","Platelet/lymphocyte ratio","Absolute reticulocyte count","Reticulocyte production index","Mentzer index","Manual cell count (Neubauer)","MCV","MCH","MCHC","Corrected WBC (nRBC)","Corrected reticulocyte count","INR"],other=["BMI","Dilution (C1V1 = C2V2)"];
 [...list.children].forEach((d,i)=>{const n=C[i][0];d.dataset.g=blood.includes(n)?"Blood":other.includes(n)?"Other":"Chemistry"});
 let tab="All";
 const nav=document.querySelector("nav");
